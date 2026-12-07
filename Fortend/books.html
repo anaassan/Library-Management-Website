@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Books - BookNest</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">📚 BookNest</h2>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="books.html">Books</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+
+            <a href="index.html" class="nav-btn">Home</a>
+        </nav>
+    </header>
+
+    <!-- Page Heading -->
+    <section class="books-hero">
+        <h1>Explore Our <span>Books</span></h1>
+        <p>Find your next favorite book from our collection.</p>
+    </section>
+
+    <!-- Search -->
+    <section class="book-search">
+        <input type="text" id="searchInput"
+        placeholder="Search by book title or author...">
+
+        <button onclick="searchBooks()">Search</button>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories">
+        <button onclick="filterBooks('all')">All Books</button>
+        <button onclick="filterBooks('fiction')">Fiction</button>
+        <button onclick="filterBooks('science')">Science</button>
+        <button onclick="filterBooks('history')">History</button>
+        <button onclick="filterBooks('technology')">Technology</button>
+    </section>
+
+    <!-- Books -->
+    <section class="books-container" id="booksContainer">
+
+        <div class="book-card" data-category="fiction">
+            <img src="images/book1.jpg" alt="The Great Gatsby">
+            <div class="book-info">
+                <span>Fiction</span>
+                <h3>The Great Gatsby</h3>
+                <p>F. Scott Fitzgerald</p>
+                <button class="borrow-btn">Borrow Book</button>
+            </div>
+        </div>
+
+        <div class="book-card" data-category="science">
+            <img src="images/book2.jpg" alt="A Brief History of Time">
+            <div class="book-info">
+                <span>Science</span>
+                <h3>A Brief History of Time</h3>
+                <p>Stephen Hawking</p>
+                <button class="borrow-btn">Borrow Book</button>
+            </div>
+        </div>
+
+        <div class="book-card" data-category="history">
+            <img src="images/book3.jpg" alt="Sapiens">
+            <div class="book-info">
+                <span>History</span>
+                <h3>Sapiens</h3>
+                <p>Yuval Noah Harari</p>
+                <button class="borrow-btn">Borrow Book</button>
+            </div>
+        </div>
+
+        <div class="book-card" data-category="technology">
+            <img src="images/book4.jpg" alt="Clean Code">
+            <div class="book-info">
+                <span>Technology</span>
+                <h3>Clean Code</h3>
+                <p>Robert C. Martin</p>
+                <button class="borrow-btn">Borrow Book</button>
+            </div>
+        </div>
+
+        <div class="book-card" data-category="fiction">
+            <img src="images/book5.jpg" alt="The Alchemist">
+            <div class="book-info">
+                <span>Fiction</span>
+                <h3>The Alchemist</h3>
+                <p>Paulo Coelho</p>
+                <button class="borrow-btn">Borrow Book</button>
+            </div>
+        </div>
+
+        <div class="book-card" data-category="science">
+            <img src="images/book6.jpg" alt="Cosmos">
+            <div class="book-info">
+                <span>Science</span>
+                <h3>Cosmos</h3>
+                <p>Carl Sagan</p>
+                <button class="borrow-btn">Borrow Book</button>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <h2>📚 BookNest</h2>
+        <p>Your journey into knowledge starts here.</p>
+        <p>© 2026 BookNest. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
