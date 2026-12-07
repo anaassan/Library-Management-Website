@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Book - BookNest</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">📚 BookNest</h2>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="books.html">Books</a></li>
+                <li><a href="add-book.html">Add Book</a></li>
+            </ul>
+
+            <a href="books.html" class="nav-btn">View Books</a>
+        </nav>
+    </header>
+
+    <!-- Add Book Section -->
+    <section class="add-book-section">
+
+        <div class="form-heading">
+            <h1>Add New <span>Book</span></h1>
+            <p>Fill in the details below to add a new book.</p>
+        </div>
+
+        <form id="bookForm">
+
+            <div class="form-group">
+                <label for="title">Book Title</label>
+                <input type="text" id="title"
+                    placeholder="Enter book title" required>
+            </div>
+
+            <div class="form-group">
+                <label for="author">Author Name</label>
+                <input type="text" id="author"
+                    placeholder="Enter author name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option value="fiction">Fiction</option>
+                    <option value="science">Science</option>
+                    <option value="history">History</option>
+                    <option value="technology">Technology</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="year">Published Year</label>
+                <input type="number" id="year"
+                    placeholder="Example: 2024" min="1000"
+                    max="2026">
+            </div>
+
+            <div class="form-group">
+                <label for="image">Book Image URL</label>
+                <input type="url" id="image"
+                    placeholder="Enter image URL">
+            </div>
+
+            <button type="submit" class="submit-btn">
+                + Add Book
+            </button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </section>
+
+    <footer>
+        <h2>📚 BookNest</h2>
+        <p>Your journey into knowledge starts here.</p>
+        <p>© 2026 BookNest. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

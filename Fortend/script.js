@@ -30,4 +30,40 @@ function filterBooks(category) {
             book.style.display = "none";
         }
     });
+
+// ADD NEW BOOK
+
+const bookForm = document.getElementById("bookForm");
+
+if (bookForm) {
+    bookForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const title = document.getElementById("title").value;
+        const author = document.getElementById("author").value;
+        const category = document.getElementById("category").value;
+        const year = document.getElementById("year").value;
+        const image = document.getElementById("image").value;
+
+        const newBook = {
+            title,
+            author,
+            category,
+            year,
+            image
+        };
+
+        let books = JSON.parse(localStorage.getItem("books")) || [];
+
+        books.push(newBook);
+
+        localStorage.setItem("books", JSON.stringify(books));
+
+        document.getElementById("message").textContent =
+            "Book added successfully!";
+
+        bookForm.reset();
+    });
+}
+
 }
