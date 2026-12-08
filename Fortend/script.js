@@ -1,69 +1,142 @@
 
-// Search Books
-function searchBooks() {
-    const input = document
-        .getElementById("searchInput")
-        .value.toLowerCase();
+console.log("BookNest JavaScript is Working!");
 
+// SEARCH BOOKS
+function searchBooks() {
+    const input = document.getElementById("searchInput").value.toLowerCase();
     const books = document.querySelectorAll(".book-card");
 
     books.forEach(book => {
         const title = book.querySelector("h3").textContent.toLowerCase();
         const author = book.querySelector(".book-info p").textContent.toLowerCase();
 
-        if (title.includes(input) || author.includes(input)) {
-            book.style.display = "block";
-        } else {
-            book.style.display = "none";
-        }
+        book.style.display =
+            title.includes(input) || author.includes(input)
+                ? "block"
+                : "none";
     });
 }
 
-// Filter Books
+// FILTER BOOKS
 function filterBooks(category) {
     const books = document.querySelectorAll(".book-card");
 
     books.forEach(book => {
-        if (category === "all" || book.dataset.category === category) {
-            book.style.display = "block";
-        } else {
-            book.style.display = "none";
-        }
-    });
-
-// ADD NEW BOOK
-
-const bookForm = document.getElementById("bookForm");
-
-if (bookForm) {
-    bookForm.addEventListener("submit", function(event) {
-        event.preventDefault();
-
-        const title = document.getElementById("title").value;
-        const author = document.getElementById("author").value;
-        const category = document.getElementById("category").value;
-        const year = document.getElementById("year").value;
-        const image = document.getElementById("image").value;
-
-        const newBook = {
-            title,
-            author,
-            category,
-            year,
-            image
-        };
-
-        let books = JSON.parse(localStorage.getItem("books")) || [];
-
-        books.push(newBook);
-
-        localStorage.setItem("books", JSON.stringify(books));
-
-        document.getElementById("message").textContent =
-            "Book added successfully!";
-
-        bookForm.reset();
+        book.style.display =
+            category === "all" || book.dataset.category === category
+                ? "block"
+                : "none";
     });
 }
 
+// ADD NEW BOOK
+console.log("Checking Book Form...");
+
+const bookForm = document.getElementById("bookForm");
+
+console.log("Book Form:", bookForm);
+
+if (bookForm) {
+    bookForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const newBook = {
+            title: document.getElementById("title").value,
+            author: document.getElementById("author").value,
+            category: document.getElementById("category").value,
+            year: Number(document.getElementById("year").value),
+            image: document.getElementById("image").value
+        };
+
+        try {
+            const response = await fetch("http://localhost:5000/api/books", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(newBook)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Failed to add book");
+            }
+
+            document.getElementById("message").textContent =
+                "Book added successfully!";
+
+            bookForm.reset();
+
+        } catch (error) {
+            document.getElementById("message").textContent =
+                "Error: " + error.message;
+
+            console.error(error);
+        }
+    });
+    // DISPLAY BOOKS FROM MONGODB
+async function loadBooks() {
+    const booksContainer = document.getElementById("booksContainer");
+
+    if (!booksContainer) return;
+
+    try {
+        const response = await fetch("http://localhost:5000/api/books");
+        const books = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Failed to load books");
+        }
+
+        booksContainer.innerHTML = "";
+
+        if (books.length === 0) {
+            booksContainer.textContent = "No books available.";
+            return;
+        }
+
+        books.forEach(book => {
+            const card = document.createElement("div");
+            card.className = "book-card";
+            card.dataset.category = book.category;
+
+            const info = document.createElement("div");
+            info.className = "book-info";
+
+            const category = document.createElement("span");
+            category.textContent = book.category;
+
+            const title = document.createElement("h3");
+            title.textContent = book.title;
+
+            const author = document.createElement("p");
+            author.textContent = book.author;
+
+            info.append(category, title, author);
+
+            if (book.year) {
+                const year = document.createElement("p");
+                year.textContent = "Year: " + book.year;
+                info.appendChild(year);
+            }
+
+            if (book.image && /^https?:\/\//i.test(book.image)) {
+                const img = document.createElement("img");
+                img.src = book.image;
+                img.alt = book.title;
+                card.appendChild(img);
+            }
+
+            card.appendChild(info);
+            booksContainer.appendChild(card);
+        });
+
+    } catch (error) {
+        booksContainer.textContent = "Unable to load books.";
+        console.error(error);
+    }
+}
+
+loadBooks();
 }
