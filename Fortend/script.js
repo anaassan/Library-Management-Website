@@ -1,7 +1,9 @@
 
 console.log("BookNest JavaScript is Working!");
 
+// ===============================
 // SEARCH BOOKS
+// ===============================
 function searchBooks() {
     const input = document.getElementById("searchInput").value.toLowerCase();
     const books = document.querySelectorAll(".book-card");
@@ -17,7 +19,9 @@ function searchBooks() {
     });
 }
 
+// ===============================
 // FILTER BOOKS
+// ===============================
 function filterBooks(category) {
     const books = document.querySelectorAll(".book-card");
 
@@ -29,9 +33,9 @@ function filterBooks(category) {
     });
 }
 
+// ===============================
 // ADD NEW BOOK
-console.log("Checking Book Form...");
-
+// ===============================
 const bookForm = document.getElementById("bookForm");
 
 console.log("Book Form:", bookForm);
@@ -75,14 +79,20 @@ if (bookForm) {
             console.error(error);
         }
     });
-    // DISPLAY BOOKS FROM MONGODB
+}
+
+// ===============================
+// DISPLAY BOOKS FROM MONGODB
+// ===============================
 async function loadBooks() {
+
     const booksContainer = document.getElementById("booksContainer");
 
     if (!booksContainer) return;
 
     try {
         const response = await fetch("http://localhost:5000/api/books");
+
         const books = await response.json();
 
         if (!response.ok) {
@@ -97,6 +107,7 @@ async function loadBooks() {
         }
 
         books.forEach(book => {
+
             const card = document.createElement("div");
             card.className = "book-card";
             card.dataset.category = book.category;
@@ -113,7 +124,9 @@ async function loadBooks() {
             const author = document.createElement("p");
             author.textContent = book.author;
 
-            info.append(category, title, author);
+            info.appendChild(category);
+            info.appendChild(title);
+            info.appendChild(author);
 
             if (book.year) {
                 const year = document.createElement("p");
@@ -129,14 +142,54 @@ async function loadBooks() {
             }
 
             card.appendChild(info);
-            booksContainer.appendChild(card);
+
+// DELETE BUTTON
+const deleteBtn = document.createElement("button");
+deleteBtn.textContent = "Delete Book";
+deleteBtn.className = "delete-btn";
+
+deleteBtn.addEventListener("click", async function() {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this book?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+        const response = await fetch(
+            `http://localhost:5000/api/books/${book._id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Failed to delete book");
+        }
+
+        card.remove();
+
+        alert("Book deleted successfully!");
+
+    } catch (error) {
+        console.error(error);
+        alert("Error: " + error.message);
+    }
+});
+
+card.appendChild(deleteBtn);
+
+booksContainer.appendChild(card);
         });
 
     } catch (error) {
         booksContainer.textContent = "Unable to load books.";
-        console.error(error);
+        console.error("Books Error:", error);
     }
 }
 
+// Load books when the page opens
 loadBooks();
-}
