@@ -144,6 +144,75 @@ async function loadBooks() {
             card.appendChild(info);
 
 // DELETE BUTTON
+
+// EDIT BUTTON
+const editBtn = document.createElement("button");
+
+editBtn.textContent = "Edit Book";
+editBtn.className = "edit-btn";
+
+editBtn.addEventListener("click", async function() {
+
+    const newTitle = prompt("Enter new book title:", book.title);
+
+    if (newTitle === null || newTitle.trim() === "") return;
+
+    const newAuthor = prompt("Enter new author:", book.author);
+
+    if (newAuthor === null || newAuthor.trim() === "") return;
+
+    const newCategory = prompt(
+        "Enter category (fiction, science, history, technology):",
+        book.category
+    );
+
+    if (newCategory === null) return;
+
+    const newYear = prompt("Enter publication year:", book.year || "");
+
+    if (newYear === null) return;
+
+    const newImage = prompt("Enter image URL:", book.image || "");
+
+    if (newImage === null) return;
+
+    const updatedBook = {
+        title: newTitle.trim(),
+        author: newAuthor.trim(),
+        category: newCategory.trim().toLowerCase(),
+        year: Number(newYear),
+        image: newImage.trim()
+    };
+
+    try {
+        const response = await fetch(
+            `http://localhost:5000/api/books/${book._id}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(updatedBook)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Failed to update book");
+        }
+
+        alert("Book updated successfully!");
+
+        loadBooks();
+
+    } catch (error) {
+        console.error(error);
+        alert("Error: " + error.message);
+    }
+});
+
+card.appendChild(editBtn);
 const deleteBtn = document.createElement("button");
 deleteBtn.textContent = "Delete Book";
 deleteBtn.className = "delete-btn";
@@ -193,3 +262,39 @@ booksContainer.appendChild(card);
 
 // Load books when the page opens
 loadBooks();
+// DASHBOARD STATISTICS
+
+async function loadDashboardStats() {
+
+    try {
+        const response = await fetch("http://localhost:5000/api/books");
+
+        const books = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Failed to load statistics");
+        }
+
+        const totalBooks = books.length;
+
+        const categories = [
+            ...new Set(books.map(book => book.category))
+        ];
+
+        const latestBooks = books.slice(-5).length;
+
+        document.getElementById("totalBooks").textContent =
+            totalBooks;
+
+        document.getElementById("totalCategories").textContent =
+            categories.length;
+
+        document.getElementById("latestBooks").textContent =
+            latestBooks;
+
+    } catch (error) {
+        console.error("Dashboard Error:", error);
+    }
+}
+
+loadDashboardStats();
