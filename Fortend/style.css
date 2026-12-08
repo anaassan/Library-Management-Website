@@ -1,4 +1,8 @@
 
+/* =========================
+   GLOBAL STYLES
+========================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -11,7 +15,11 @@ body {
     color: #172554;
 }
 
-/* Navbar */
+
+/* =========================
+   NAVBAR
+========================= */
+
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -36,15 +44,30 @@ body {
     font-weight: bold;
 }
 
-.nav-btn, .primary-btn {
+.nav-links a:hover {
+    color: #2563eb;
+}
+
+.nav-btn,
+.primary-btn {
     background: #2563eb;
     color: white;
     padding: 12px 22px;
     text-decoration: none;
     border-radius: 8px;
+    transition: 0.3s;
 }
 
-/* Hero */
+.nav-btn:hover,
+.primary-btn:hover {
+    background: #172554;
+}
+
+
+/* =========================
+   HERO SECTION
+========================= */
+
 .hero {
     display: flex;
     align-items: center;
@@ -90,6 +113,12 @@ body {
     padding: 12px 22px;
     text-decoration: none;
     border-radius: 8px;
+    transition: 0.3s;
+}
+
+.secondary-btn:hover {
+    background: #2563eb;
+    color: white;
 }
 
 .hero-image {
@@ -103,7 +132,63 @@ body {
     border-radius: 15px;
 }
 
-/* Statistics */
+
+/* =========================
+   DASHBOARD STATISTICS
+========================= */
+
+.dashboard-stats {
+    padding: 60px 8%;
+    text-align: center;
+    background: #f8fafc;
+}
+
+.dashboard-stats h2 {
+    font-size: 32px;
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.dashboard-stats > p {
+    color: #64748b;
+    margin-bottom: 35px;
+}
+
+.dashboard-stats .stats-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.dashboard-stats .stat-card {
+    background: white;
+    padding: 35px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border-bottom: 4px solid #2563eb;
+    transition: transform 0.3s ease;
+}
+
+.dashboard-stats .stat-card:hover {
+    transform: translateY(-8px);
+}
+
+.dashboard-stats .stat-card h3 {
+    color: #64748b;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.dashboard-stats .stat-card h1 {
+    color: #2563eb;
+    font-size: 42px;
+}
+
+
+/* =========================
+   GENERAL STATISTICS
+========================= */
+
 .stats {
     display: flex;
     justify-content: space-around;
@@ -121,7 +206,11 @@ body {
     color: #64748b;
 }
 
-/* About */
+
+/* =========================
+   ABOUT SECTION
+========================= */
+
 .about {
     text-align: center;
     padding: 70px 10%;
@@ -137,7 +226,11 @@ body {
     line-height: 1.8;
 }
 
-/* Footer */
+
+/* =========================
+   FOOTER
+========================= */
+
 footer {
     background: #172554;
     color: white;
@@ -146,33 +239,10 @@ footer {
     line-height: 2;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .navbar {
-        flex-direction: column;
-        gap: 20px;
-    }
 
-    .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .hero {
-        flex-direction: column;
-    }
-
-    .hero h1 {
-        font-size: 36px;
-    }
-
-    .stats {
-        flex-wrap: wrap;
-        gap: 30px;
-    }
-}
-
-/* BOOKS PAGE */
+/* =========================
+   BOOKS PAGE
+========================= */
 
 .books-hero {
     text-align: center;
@@ -192,7 +262,8 @@ footer {
     color: #64748b;
 }
 
-/* Search */
+
+/* SEARCH */
 
 .book-search {
     display: flex;
@@ -219,7 +290,13 @@ footer {
     cursor: pointer;
 }
 
-/* Categories */
+.book-search button:hover,
+.categories button:hover {
+    background: #172554;
+}
+
+
+/* CATEGORIES */
 
 .categories {
     display: flex;
@@ -229,12 +306,8 @@ footer {
     padding: 20px;
 }
 
-.categories button:hover,
-.book-search button:hover {
-    background: #172554;
-}
 
-/* Books Container */
+/* BOOKS CONTAINER */
 
 .books-container {
     display: grid;
@@ -247,7 +320,7 @@ footer {
     background: white;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
     transition: 0.3s;
 }
 
@@ -293,26 +366,10 @@ footer {
     background: #172554;
 }
 
-/* Responsive */
 
-@media (max-width: 768px) {
-    .books-container {
-        grid-template-columns: repeat(2, 1fr);
-        padding: 25px 5%;
-    }
-
-    .book-search input {
-        width: 70%;
-    }
-}
-
-@media (max-width: 500px) {
-    .books-container {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* ADD BOOK PAGE */
+/* =========================
+   ADD BOOK PAGE
+========================= */
 
 .add-book-section {
     max-width: 650px;
@@ -320,7 +377,7 @@ footer {
     padding: 35px;
     background: white;
     border-radius: 15px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
 }
 
 .form-heading {
@@ -388,27 +445,11 @@ footer {
     font-weight: bold;
 }
 
-@media (max-width: 700px) {
-    .add-book-section {
-        margin: 30px 15px;
-        padding: 22px;
-    }
-    /* DELETE BUTTON */
-.delete-btn {
-    background: #dc2626;
-    color: white;
-    border: none;
-    padding: 10px 18px;
-    border-radius: 6px;
-    cursor: pointer;
-    margin-top: 12px;
-    font-size: 14px;
-}
 
-.delete-btn:hover {
-    background: #991b1b;
-}
-/* EDIT BUTTON */
+/* =========================
+   EDIT BUTTON
+========================= */
+
 .edit-btn {
     background: #2563eb;
     color: white;
@@ -424,50 +465,157 @@ footer {
 .edit-btn:hover {
     background: #1e40af;
 }
-/* DASHBOARD STATISTICS */
 
-.dashboard-stats {
-    padding: 60px 8%;
-    text-align: center;
+
+/* =========================
+   DELETE BUTTON
+========================= */
+
+.delete-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 12px;
+    font-size: 14px;
 }
 
-.dashboard-stats h2 {
-    font-size: 32px;
+.delete-btn:hover {
+    background: #991b1b;
+}
+
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero {
+        flex-direction: column;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .stats {
+        flex-wrap: wrap;
+        gap: 30px;
+    }
+
+    .dashboard-stats .stats-container {
+        grid-template-columns: 1fr;
+    }
+
+    .books-container {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 25px 5%;
+    }
+
+    .book-search input {
+        width: 70%;
+    }
+}
+
+
+@media (max-width: 700px) {
+
+    .add-book-section {
+        margin: 30px 15px;
+        padding: 22px;
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .books-container {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .book-search {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .book-search input {
+        width: 100%;
+    }
+
+/* RECENT BOOKS */
+
+.recent-books {
+    padding: 50px 8%;
+    background: #ffffff;
+}
+
+.recent-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.recent-heading h2 {
+    font-size: 28px;
     color: #172554;
-    margin-bottom: 10px;
 }
 
-.dashboard-stats > p {
-    color: #64748b;
-    margin-bottom: 35px;
+.recent-heading a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
 }
 
-.stats-container {
+.recent-books-container {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 25px;
 }
 
-.stat-card {
-    background: white;
-    padding: 35px 20px;
+.recent-book-card {
+    background: #f8fafc;
+    padding: 22px;
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
 }
 
-.stat-card h3 {
+.recent-book-card h3 {
+    color: #172554;
+    margin-bottom: 12px;
+}
+
+.recent-book-card p {
     color: #64748b;
-    margin-bottom: 15px;
-}
-
-.stat-card h1 {
-    color: #2563eb;
-    font-size: 38px;
+    margin-bottom: 8px;
 }
 
 @media (max-width: 768px) {
-    .stats-container {
+    .recent-books-container {
         grid-template-columns: 1fr;
     }
 }
+
 }

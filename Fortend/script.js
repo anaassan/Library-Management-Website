@@ -298,3 +298,50 @@ async function loadDashboardStats() {
 }
 
 loadDashboardStats();
+
+// =========================
+// RECENT BOOKS
+// =========================
+
+async function loadRecentBooks() {
+    const container = document.getElementById("recentBooksContainer");
+
+    // Haddii aan joogno page kale, shaqada jooji
+    if (!container) return;
+
+    try {
+        const response = await fetch("http://localhost:5000/api/books");
+
+        if (!response.ok) {
+            throw new Error("Failed to load books");
+        }
+
+        const books = await response.json();
+
+        // 5-ta buug ee ugu dambeeyay
+        const recentBooks = [...books]
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+            .slice(0, 5);
+
+        if (recentBooks.length === 0) {
+            container.innerHTML = "<p>No books available yet.</p>";
+            return;
+        }
+
+        container.innerHTML = recentBooks.map(book => `
+            <div class="recent-book-card">
+                <h3>${book.title}</h3>
+                <p><strong>Author:</strong> ${book.author}</p>
+                <p><strong>Category:</strong> ${book.category}</p>
+                <p><strong>Year:</strong> ${book.year || "Not specified"}</p>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error("Recent Books Error:", error);
+        container.innerHTML = "<p>Unable to load recent books.</p>";
+    }
+}
+
+loadRecentBooks();
+
