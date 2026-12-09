@@ -23,7 +23,7 @@ const books = [
         author: "Yuval Noah Harari",
         category: "History",
         year: 2011,
-        image: "book3.png"
+        image: "book3.jpg"
     },
     {
         title: "Clean Code",
