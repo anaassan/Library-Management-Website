@@ -24,6 +24,20 @@ const bookSchema = new mongoose.Schema(
 
         image: {
             type: String
+        },
+
+        quantity: {
+            type: Number,
+            required: true,
+            default: 1,
+            min: 0
+        },
+
+        availableCopies: {
+            type: Number,
+            required: true,
+            default: 1,
+            min: 0
         }
     },
     {

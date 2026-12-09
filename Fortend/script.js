@@ -1,34 +1,64 @@
 
 console.log("BookNest JavaScript is Working!");
 
+// API URL
+const API_URL = "http://localhost:5000/api/books";
+
+// ===============================
+// GET BOOKS FROM MONGODB
+// ===============================
+
+async function getBooksFromAPI() {
+    const response = await fetch(API_URL);
+
+    if (!response.ok) {
+        throw new Error("Cannot connect to Books API");
+    }
+
+    const books = await response.json();
+
+    if (!Array.isArray(books)) {
+        throw new Error("Books data is not valid");
+    }
+
+    return books;
+}
+
 // ===============================
 // SEARCH BOOKS
 // ===============================
+
 function searchBooks() {
-    const input = document.getElementById("searchInput").value.toLowerCase();
+    const input = document.getElementById("searchInput");
+    if (!input) return;
+
+    const searchValue = input.value.toLowerCase();
     const books = document.querySelectorAll(".book-card");
 
     books.forEach(book => {
-        const title = book.querySelector("h3").textContent.toLowerCase();
-        const author = book.querySelector(".book-info p").textContent.toLowerCase();
+        const text = book.textContent.toLowerCase();
 
-        book.style.display =
-            title.includes(input) || author.includes(input)
-                ? "block"
-                : "none";
+        book.style.display = text.includes(searchValue)
+            ? ""
+            : "none";
     });
 }
 
 // ===============================
 // FILTER BOOKS
 // ===============================
+
 function filterBooks(category) {
     const books = document.querySelectorAll(".book-card");
 
     books.forEach(book => {
+        const bookCategory =
+            (book.dataset.category || "").toLowerCase();
+
         book.style.display =
-            category === "all" || book.dataset.category === category
-                ? "block"
+            category === "all" ||
+            bookCategory === category.toLowerCase()
+                ? ""
                 : "none";
     });
 }
@@ -36,24 +66,26 @@ function filterBooks(category) {
 // ===============================
 // ADD NEW BOOK
 // ===============================
-const bookForm = document.getElementById("bookForm");
 
-console.log("Book Form:", bookForm);
+const bookForm = document.getElementById("bookForm");
 
 if (bookForm) {
     bookForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
+        const message = document.getElementById("message");
+        const yearValue = document.getElementById("year").value;
+
         const newBook = {
-            title: document.getElementById("title").value,
-            author: document.getElementById("author").value,
+            title: document.getElementById("title").value.trim(),
+            author: document.getElementById("author").value.trim(),
             category: document.getElementById("category").value,
-            year: Number(document.getElementById("year").value),
-            image: document.getElementById("image").value
+            year: yearValue ? Number(yearValue) : undefined,
+            image: document.getElementById("image").value.trim()
         };
 
         try {
-            const response = await fetch("http://localhost:5000/api/books", {
+            const response = await fetch(API_URL, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -67,37 +99,34 @@ if (bookForm) {
                 throw new Error(result.message || "Failed to add book");
             }
 
-            document.getElementById("message").textContent =
-                "Book added successfully!";
+            message.textContent = "Book added successfully!";
+            message.style.color = "#16a34a";
 
             bookForm.reset();
 
         } catch (error) {
-            document.getElementById("message").textContent =
-                "Error: " + error.message;
+            message.textContent = "Error: " + error.message;
+            message.style.color = "#dc2626";
 
-            console.error(error);
+            console.error("Add Book Error:", error);
         }
     });
 }
 
 // ===============================
-// DISPLAY BOOKS FROM MONGODB
+// DISPLAY BOOKS
 // ===============================
-async function loadBooks() {
 
-    const booksContainer = document.getElementById("booksContainer");
+async function loadBooks() {
+    const booksContainer =
+        document.getElementById("booksContainer");
 
     if (!booksContainer) return;
 
     try {
-        const response = await fetch("http://localhost:5000/api/books");
+        booksContainer.innerHTML = "<p>Loading books...</p>";
 
-        const books = await response.json();
-
-        if (!response.ok) {
-            throw new Error("Failed to load books");
-        }
+        const books = await getBooksFromAPI();
 
         booksContainer.innerHTML = "";
 
@@ -107,11 +136,27 @@ async function loadBooks() {
         }
 
         books.forEach(book => {
-
             const card = document.createElement("div");
             card.className = "book-card";
-            card.dataset.category = book.category;
+            card.dataset.category = book.category || "";
 
+            // BOOK IMAGE
+            if (book.image) {
+                const img = document.createElement("img");
+
+                img.src = book.image.startsWith("http")
+                    ? book.image
+                    : book.image.startsWith("images/")
+                        ? book.image
+                        : "images/" + book.image;
+
+                img.alt = book.title;
+                img.className = "book-image";
+
+                card.appendChild(img);
+            }
+
+            // BOOK INFORMATION
             const info = document.createElement("div");
             info.className = "book-info";
 
@@ -122,136 +167,142 @@ async function loadBooks() {
             title.textContent = book.title;
 
             const author = document.createElement("p");
-            author.textContent = book.author;
+            author.textContent = "Author: " + book.author;
+
+            const year = document.createElement("p");
+            year.textContent = "Year: " + (book.year || "Not specified");
+
+            const available = document.createElement("p");
+            available.textContent =
+                "Available Copies: " +
+                (book.availableCopies ?? book.quantity ?? 1);
 
             info.appendChild(category);
             info.appendChild(title);
             info.appendChild(author);
-
-            if (book.year) {
-                const year = document.createElement("p");
-                year.textContent = "Year: " + book.year;
-                info.appendChild(year);
-            }
-
-            if (book.image && /^https?:\/\//i.test(book.image)) {
-                const img = document.createElement("img");
-                img.src = book.image;
-                img.alt = book.title;
-                card.appendChild(img);
-            }
+            info.appendChild(year);
+            info.appendChild(available);
 
             card.appendChild(info);
 
-// DELETE BUTTON
+            // EDIT BUTTON
+            const editBtn = document.createElement("button");
+            editBtn.textContent = "Edit Book";
+            editBtn.className = "edit-btn";
 
-// EDIT BUTTON
-const editBtn = document.createElement("button");
+            editBtn.addEventListener("click", async function() {
+                const newTitle = prompt(
+                    "Enter new book title:", book.title
+                );
+                if (newTitle === null || !newTitle.trim()) return;
 
-editBtn.textContent = "Edit Book";
-editBtn.className = "edit-btn";
+                const newAuthor = prompt(
+                    "Enter new author:", book.author
+                );
+                if (newAuthor === null || !newAuthor.trim()) return;
 
-editBtn.addEventListener("click", async function() {
+                const newCategory = prompt(
+                    "Enter category:", book.category
+                );
+                if (newCategory === null || !newCategory.trim()) return;
 
-    const newTitle = prompt("Enter new book title:", book.title);
+                const newYear = prompt(
+                    "Enter publication year:", book.year || ""
+                );
+                if (newYear === null) return;
 
-    if (newTitle === null || newTitle.trim() === "") return;
+                const newImage = prompt(
+                    "Enter image URL:", book.image || ""
+                );
+                if (newImage === null) return;
 
-    const newAuthor = prompt("Enter new author:", book.author);
+                const updatedBook = {
+                    title: newTitle.trim(),
+                    author: newAuthor.trim(),
+                    category: newCategory.trim().toLowerCase(),
+                    year: newYear.trim()
+                        ? Number(newYear)
+                        : undefined,
+                    image: newImage.trim()
+                };
 
-    if (newAuthor === null || newAuthor.trim() === "") return;
+                try {
+                    const response = await fetch(
+                        `${API_URL}/${book._id}`,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(updatedBook)
+                        }
+                    );
 
-    const newCategory = prompt(
-        "Enter category (fiction, science, history, technology):",
-        book.category
-    );
+                    const result = await response.json();
 
-    if (newCategory === null) return;
+                    if (!response.ok) {
+                        throw new Error(
+                            result.message || "Failed to update book"
+                        );
+                    }
 
-    const newYear = prompt("Enter publication year:", book.year || "");
+                    alert("Book updated successfully!");
+                    await loadBooks();
 
-    if (newYear === null) return;
+                } catch (error) {
+                    console.error("Edit Book Error:", error);
+                    alert("Error: " + error.message);
+                }
+            });
 
-    const newImage = prompt("Enter image URL:", book.image || "");
+            card.appendChild(editBtn);
 
-    if (newImage === null) return;
+            // DELETE BUTTON
+            const deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "Delete Book";
+            deleteBtn.className = "delete-btn";
 
-    const updatedBook = {
-        title: newTitle.trim(),
-        author: newAuthor.trim(),
-        category: newCategory.trim().toLowerCase(),
-        year: Number(newYear),
-        image: newImage.trim()
-    };
+            deleteBtn.addEventListener("click", async function() {
+                const confirmDelete = confirm(
+                    "Are you sure you want to delete this book?"
+                );
 
-    try {
-        const response = await fetch(
-            `http://localhost:5000/api/books/${book._id}`,
-            {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(updatedBook)
-            }
-        );
+                if (!confirmDelete) return;
 
-        const result = await response.json();
+                try {
+                    const response = await fetch(
+                        `${API_URL}/${book._id}`,
+                        { method: "DELETE" }
+                    );
 
-        if (!response.ok) {
-            throw new Error(result.message || "Failed to update book");
-        }
+                    if (!response.ok) {
+                        throw new Error("Failed to delete book");
+                    }
 
-        alert("Book updated successfully!");
+                    alert("Book deleted successfully!");
+                    await loadBooks();
 
-        loadBooks();
+                } catch (error) {
+                    console.error("Delete Book Error:", error);
+                    alert("Error: " + error.message);
+                }
+            });
 
-    } catch (error) {
-        console.error(error);
-        alert("Error: " + error.message);
-    }
-});
+            card.appendChild(deleteBtn);
 
-card.appendChild(editBtn);
-const deleteBtn = document.createElement("button");
-deleteBtn.textContent = "Delete Book";
-deleteBtn.className = "delete-btn";
+            // VIEW DETAILS BUTTON
+            const detailsBtn = document.createElement("button");
+            detailsBtn.textContent = "View Details";
+            detailsBtn.className = "details-btn";
 
-deleteBtn.addEventListener("click", async function() {
+            detailsBtn.addEventListener("click", function() {
+                window.location.href =
+                    `book-details.html?id=${book._id}`;
+            });
 
-    const confirmDelete = confirm(
-        "Are you sure you want to delete this book?"
-    );
+            card.appendChild(detailsBtn);
 
-    if (!confirmDelete) return;
-
-    try {
-        const response = await fetch(
-            `http://localhost:5000/api/books/${book._id}`,
-            {
-                method: "DELETE"
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message || "Failed to delete book");
-        }
-
-        card.remove();
-
-        alert("Book deleted successfully!");
-
-    } catch (error) {
-        console.error(error);
-        alert("Error: " + error.message);
-    }
-});
-
-card.appendChild(deleteBtn);
-
-booksContainer.appendChild(card);
+            booksContainer.appendChild(card);
         });
 
     } catch (error) {
@@ -260,88 +311,273 @@ booksContainer.appendChild(card);
     }
 }
 
-// Load books when the page opens
-loadBooks();
+// ===============================
 // DASHBOARD STATISTICS
+// ===============================
 
 async function loadDashboardStats() {
+    const totalBooksElement =
+        document.getElementById("totalBooks");
+
+    const totalCategoriesElement =
+        document.getElementById("totalCategories");
+
+    const latestBooksElement =
+        document.getElementById("latestBooks");
+
+    if (!totalBooksElement) return;
 
     try {
-        const response = await fetch("http://localhost:5000/api/books");
-
-        const books = await response.json();
-
-        if (!response.ok) {
-            throw new Error("Failed to load statistics");
-        }
-
-        const totalBooks = books.length;
+        const books = await getBooksFromAPI();
 
         const categories = [
-            ...new Set(books.map(book => book.category))
+            ...new Set(
+                books.map(book =>
+                    book.category?.trim().toLowerCase()
+                ).filter(Boolean)
+            )
         ];
 
-        const latestBooks = books.slice(-5).length;
-
-        document.getElementById("totalBooks").textContent =
-            totalBooks;
-
-        document.getElementById("totalCategories").textContent =
-            categories.length;
-
-        document.getElementById("latestBooks").textContent =
-            latestBooks;
+        totalBooksElement.textContent = books.length;
+        totalCategoriesElement.textContent = categories.length;
+        latestBooksElement.textContent =
+            Math.min(books.length, 5);
 
     } catch (error) {
         console.error("Dashboard Error:", error);
+
+        totalBooksElement.textContent = "!";
+        totalCategoriesElement.textContent = "!";
+        latestBooksElement.textContent = "!";
     }
 }
 
-loadDashboardStats();
-
-// =========================
+// ===============================
 // RECENT BOOKS
-// =========================
+// ===============================
 
 async function loadRecentBooks() {
-    const container = document.getElementById("recentBooksContainer");
+    const container =
+        document.getElementById("recentBooksContainer");
 
-    // Haddii aan joogno page kale, shaqada jooji
     if (!container) return;
 
     try {
-        const response = await fetch("http://localhost:5000/api/books");
+        container.innerHTML =
+            "<p>Loading recent books...</p>";
 
-        if (!response.ok) {
-            throw new Error("Failed to load books");
-        }
+        const books = await getBooksFromAPI();
 
-        const books = await response.json();
+        const recentBooks = [...books].sort((a, b) =>
+            new Date(b.createdAt || 0) -
+            new Date(a.createdAt || 0)
+        );
 
-        // 5-ta buug ee ugu dambeeyay
-        const recentBooks = [...books]
-            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-            .slice(0, 5);
+        container.innerHTML = "";
 
         if (recentBooks.length === 0) {
-            container.innerHTML = "<p>No books available yet.</p>";
+            container.textContent = "No books available yet.";
             return;
         }
 
-        container.innerHTML = recentBooks.map(book => `
-            <div class="recent-book-card">
-                <h3>${book.title}</h3>
-                <p><strong>Author:</strong> ${book.author}</p>
-                <p><strong>Category:</strong> ${book.category}</p>
-                <p><strong>Year:</strong> ${book.year || "Not specified"}</p>
-            </div>
-        `).join("");
+        recentBooks.forEach(book => {
+            const card = document.createElement("div");
+            card.className = "recent-book-card";
+
+            if (book.image) {
+                const img = document.createElement("img");
+
+                img.src = book.image.startsWith("http")
+                    ? book.image
+                    : book.image.startsWith("images/")
+                        ? book.image
+                        : "images/" + book.image;
+
+                img.alt = book.title;
+                img.className = "recent-book-image";
+
+                card.appendChild(img);
+            }
+
+            const title = document.createElement("h3");
+            title.textContent = book.title;
+
+            const author = document.createElement("p");
+            author.textContent = "Author: " + book.author;
+
+            const category = document.createElement("p");
+            category.textContent = "Category: " + book.category;
+
+            const year = document.createElement("p");
+            year.textContent =
+                "Year: " + (book.year || "Not specified");
+
+            card.appendChild(title);
+            card.appendChild(author);
+            card.appendChild(category);
+            card.appendChild(year);
+
+            container.appendChild(card);
+        });
 
     } catch (error) {
         console.error("Recent Books Error:", error);
-        container.innerHTML = "<p>Unable to load recent books.</p>";
+        container.textContent = "Unable to load recent books.";
     }
 }
 
-loadRecentBooks();
+// ===============================
+// BOOK DETAILS PAGE
+// ===============================
 
+async function loadBookDetails() {
+    const container =
+        document.getElementById("bookDetails");
+
+    if (!container) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const bookId = params.get("id");
+
+    if (!bookId) {
+        container.textContent = "Book ID not found.";
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/${bookId}`);
+
+        if (!response.ok) {
+            throw new Error("Book not found");
+        }
+
+        const book = await response.json();
+
+        const quantity = book.quantity ?? 1;
+        const availableCopies =
+            book.availableCopies ?? quantity;
+
+        const imagePath = book.image
+            ? book.image.startsWith("http")
+                ? book.image
+                : book.image.startsWith("images/")
+                    ? book.image
+                    : "images/" + book.image
+            : "";
+
+        container.innerHTML = `
+            <div class="book-details-card">
+
+                ${imagePath ? `
+                    <img src="${imagePath}" alt="${book.title}">
+                ` : ""}
+
+                <div class="book-details-info">
+
+                    <h1>${book.title}</h1>
+
+                    <p><strong>Author:</strong> ${book.author}</p>
+
+                    <p><strong>Category:</strong> ${book.category}</p>
+
+                    <p><strong>Publication Year:</strong>
+                        ${book.year || "Not specified"}
+                    </p>
+
+                    <p><strong>Book ID:</strong> ${book._id}</p>
+
+                    <p><strong>Total Copies:</strong> ${quantity}</p>
+
+                    <p><strong>Available Copies:</strong>
+                        ${availableCopies}
+                    </p>
+
+                    <div class="borrow-return-buttons">
+
+                        <button
+                            class="borrow-btn"
+                            onclick="borrowBook('${book._id}')"
+                            ${availableCopies <= 0 ? "disabled" : ""}
+                        >
+                            Borrow Book
+                        </button>
+
+                        <button
+                            class="return-btn"
+                            onclick="returnBook('${book._id}')"
+                            ${availableCopies >= quantity ? "disabled" : ""}
+                        >
+                            Return Book
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        `;
+
+    } catch (error) {
+        console.error("Book Details Error:", error);
+        container.textContent =
+            "Unable to load book details.";
+    }
+}
+
+// ===============================
+// BORROW BOOK
+// ===============================
+
+async function borrowBook(bookId) {
+    try {
+        const response = await fetch(
+            `${API_URL}/${bookId}/borrow`,
+            { method: "POST" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Borrow failed");
+        }
+
+        alert("Book borrowed successfully!");
+        await loadBookDetails();
+
+    } catch (error) {
+        alert("Borrow Error: " + error.message);
+    }
+}
+
+// ===============================
+// RETURN BOOK
+// ===============================
+
+async function returnBook(bookId) {
+    try {
+        const response = await fetch(
+            `${API_URL}/${bookId}/return`,
+            { method: "POST" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Return failed");
+        }
+
+        alert("Book returned successfully!");
+        await loadBookDetails();
+
+    } catch (error) {
+        alert("Return Error: " + error.message);
+    }
+}
+
+// ===============================
+// LOAD PAGE DATA
+// ===============================
+
+loadBooks();
+loadDashboardStats();
+loadRecentBooks();
+loadBookDetails();

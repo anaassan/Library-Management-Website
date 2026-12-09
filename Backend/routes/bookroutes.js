@@ -13,12 +13,109 @@ router.get("/", async (req, res) => {
     }
 });
 
+// GET - Get one book by ID
+router.get("/:id", async (req, res) => {
+    try {
+        const book = await Book.findById(req.params.id);
+
+        if (!book) {
+            return res.status(404).json({
+                message: "Book not found"
+            });
+        }
+
+        res.status(200).json(book);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+});
+
 // POST - Add new book
 router.post("/", async (req, res) => {
     try {
         const newBook = new Book(req.body);
         const savedBook = await newBook.save();
+
         res.status(201).json(savedBook);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+});
+
+// BORROW - Borrow a book
+router.post("/:id/borrow", async (req, res) => {
+    try {
+        const book = await Book.findById(req.params.id);
+
+        if (!book) {
+            return res.status(404).json({
+                message: "Book not found"
+            });
+        }
+
+        // Initialize old books that do not have these fields
+        if (book.quantity == null) {
+            book.quantity = 1;
+        }
+
+        if (book.availableCopies == null) {
+            book.availableCopies = book.quantity;
+        }
+
+        if (book.availableCopies <= 0) {
+            return res.status(400).json({
+                message: "No available copies to borrow"
+            });
+        }
+
+        book.availableCopies -= 1;
+
+        await book.save();
+
+        res.status(200).json({
+            message: "Book borrowed successfully",
+            book: book
+        });
+
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+});
+
+// RETURN - Return a book
+router.post("/:id/return", async (req, res) => {
+    try {
+        const book = await Book.findById(req.params.id);
+
+        if (!book) {
+            return res.status(404).json({
+                message: "Book not found"
+            });
+        }
+
+        if (book.quantity == null) {
+            book.quantity = 1;
+        }
+
+        if (book.availableCopies == null) {
+            book.availableCopies = book.quantity;
+        }
+
+        if (book.availableCopies >= book.quantity) {
+            return res.status(400).json({
+                message: "All copies are already available"
+            });
+        }
+
+        book.availableCopies += 1;
+
+        await book.save();
+
+        res.status(200).json({
+            message: "Book returned successfully",
+            book: book
+        });
+
     } catch (error) {
         res.status(400).json({ message: error.message });
     }
@@ -34,7 +131,9 @@ router.put("/:id", async (req, res) => {
         );
 
         if (!updatedBook) {
-            return res.status(404).json({ message: "Book not found" });
+            return res.status(404).json({
+                message: "Book not found"
+            });
         }
 
         res.json(updatedBook);
@@ -49,10 +148,14 @@ router.delete("/:id", async (req, res) => {
         const deletedBook = await Book.findByIdAndDelete(req.params.id);
 
         if (!deletedBook) {
-            return res.status(404).json({ message: "Book not found" });
+            return res.status(404).json({
+                message: "Book not found"
+            });
         }
 
-        res.json({ message: "Book deleted successfully" });
+        res.json({
+            message: "Book deleted successfully"
+        });
     } catch (error) {
         res.status(400).json({ message: error.message });
     }
